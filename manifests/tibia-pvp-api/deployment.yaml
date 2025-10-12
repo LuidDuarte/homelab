@@ -20,9 +20,9 @@ spec:
         ports:
         - containerPort: 8000  # Porta padrão do Gunicorn
         env:
-          - name: SECRET_KEY
-            valueFrom:
-              secretKeyRef:
-                name: tibia-secret-key
-                key: SECRET_KEY
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: tibia-pvp-secret
+              key: SECRET_KEY
 
