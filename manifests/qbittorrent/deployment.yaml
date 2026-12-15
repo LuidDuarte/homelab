@@ -21,6 +21,7 @@ spec:
       containers:
       - name: qbittorrent
         image: linuxserver/qbittorrent:latest@sha256:d8a89f6696f87d5c8490cdea6c18ce997841dd86444920c17989eb4faddd345a
+        imagePullPolicy: IfNotPresent
         resources:
           limits:
             memory: "2Gi"
