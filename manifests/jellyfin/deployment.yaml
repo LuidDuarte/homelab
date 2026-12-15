@@ -20,7 +20,7 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
         supplementalGroups:
-          - 1056
+        - 1056
         seccompProfile:
           type: RuntimeDefault
       containers:

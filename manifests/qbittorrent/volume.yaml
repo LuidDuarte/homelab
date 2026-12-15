@@ -7,7 +7,7 @@ spec:
   capacity:
     storage: 2Gi
   accessModes:
-    - ReadWriteOnce
+  - ReadWriteOnce
   storageClassName: ""
   hostPath:
     path: /mnt/qbittorrent/config
