@@ -1,0 +1,14 @@
+# volume config
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: qbitt-config-pv
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  hostPath:
+    path: /mnt/qbittorrent/config
+  persistentVolumeReclaimPolicy: Retain
