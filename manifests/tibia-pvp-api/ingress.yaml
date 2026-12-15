@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tibia-pvp-api-ingress
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: "traefik"
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  rules:
+    - host: luidduarte.com
+      http:
+        paths:
+          - path: /tibia-pvp-api
+            pathType: Prefix
+            backend:
+              service:
+                name: tibia-pvp-api
+                port:
+                  number: 80
+
