@@ -21,7 +21,6 @@ spec:
         runAsGroup: 1000
         supplementalGroups:
         - 1056
-        - 993 # grupo "render" do host, dono de /dev/dri/renderD*
         seccompProfile:
           type: RuntimeDefault
       containers:
