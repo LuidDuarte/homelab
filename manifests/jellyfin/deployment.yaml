@@ -21,6 +21,7 @@ spec:
         runAsGroup: 1000
         supplementalGroups:
         - 1056
+        - 993 # grupo "render" do host, dono de /dev/dri/renderD*
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -31,12 +32,17 @@ spec:
           allowPrivilegeEscalation: false
           capabilities:
             drop: ["ALL"]
+        env:
+        # GPU Haswell não é suportada pelo driver iHD (padrão); precisa do i965 legado.
+        - name: LIBVA_DRIVER_NAME
+          value: i965
         resources:
           requests:
             cpu: "2"
             memory: 1Gi
           limits:
             memory: 4Gi
+            gpu.intel.com/i915: 1
         ports:
         - containerPort: 8096
         startupProbe:
