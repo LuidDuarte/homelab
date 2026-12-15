@@ -18,3 +18,24 @@ repos:
   hooks:
   - id: yamllint
     args: [--strict]
+
+# kubeconform não publica um .pre-commit-hooks.yaml; por isso hook local compilado via go install.
+- repo: local
+  hooks:
+  - id: kubeconform
+    name: kubeconform
+    language: golang
+    additional_dependencies: [github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0]
+    entry: kubeconform
+    args:
+    - -strict
+    - -summary
+    - -kubernetes-version=1.32.4
+    - -schema-location=default
+    - -schema-location=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json
+    files: ^manifests/.*\.ya?ml$
+
+- repo: https://github.com/gitleaks/gitleaks
+  rev: v8.30.1
+  hooks:
+  - id: gitleaks
