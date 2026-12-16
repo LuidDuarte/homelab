@@ -16,11 +16,14 @@ spec:
         app: adguard
     spec:
       automountServiceAccountToken: false
+      # Roda como root (UID 0) de propósito: no primeiro boot o AdGuard aborta se não for
+      # root ou não tiver CAP_NET_BIND_SERVICE no conjunto *ambient*, que o Kubernetes não
+      # consegue conceder. O risco é reduzido pelas capabilities zeradas, sem escalada de
+      # privilégio e com o rootfs read-only. Rever quando o cluster suportar user namespaces
+      # (hostUsers: false).
       securityContext:
-        runAsNonRoot: true
-        runAsUser: 10001
-        runAsGroup: 10001
-        fsGroup: 10001
+        runAsUser: 0
+        runAsGroup: 0
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -32,6 +35,9 @@ spec:
           readOnlyRootFilesystem: true
           capabilities:
             drop: ["ALL"]
+            # O binário tem a file capability cap_net_bind_service (setcap na imagem);
+            # sem ela no bounding set, o exec falha com "operation not permitted".
+            add: ["NET_BIND_SERVICE"]
         resources:
           requests:
             cpu: 50m
