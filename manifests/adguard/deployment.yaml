@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adguard
+  namespace: adguard
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: adguard
+  template:
+    metadata:
+      labels:
+        app: adguard
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: adguard
+        image: adguard/adguardhome:v1.0.2@sha256:bf07bd1fcdc47c4b5878897442d77ff8ed103de9cbe65c6b1d868829bf86d152
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 96Mi
+          limits:
+            memory: 512Mi
+        ports:
+        # hostPort preso ao IP da LAN em vez de Service LoadBalancer: o ServiceLB do k3s
+        # faz SNAT e o AdGuard veria todas as consultas vindo do mesmo IP interno.
+        # O hostIP evita capturar o 127.0.0.53 do systemd-resolved do próprio host.
+        - name: dns-udp
+          containerPort: 53
+          protocol: UDP
+          hostPort: 53
+          hostIP: 192.168.15.10
+        - name: dns-tcp
+          containerPort: 53
+          protocol: TCP
+          hostPort: 53
+          hostIP: 192.168.15.10
+        - name: http
+          containerPort: 3000
+          protocol: TCP
+        startupProbe:
+          tcpSocket:
+            port: 3000
+          periodSeconds: 5
+          failureThreshold: 24
+        livenessProbe:
+          tcpSocket:
+            port: 3000
+          periodSeconds: 30
+          failureThreshold: 3
+        volumeMounts:
+        - name: data
+          mountPath: /opt/adguardhome/conf
+          subPath: conf
+        - name: data
+          mountPath: /opt/adguardhome/work
+          subPath: work
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: adguard-data
+      - name: tmp
+        emptyDir: {}
