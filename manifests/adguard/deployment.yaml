@@ -52,12 +52,12 @@ spec:
           containerPort: 53
           protocol: UDP
           hostPort: 53
-          hostIP: 192.168.15.10
+          hostIP: 192.168.12.10
         - name: dns-tcp
           containerPort: 53
           protocol: TCP
           hostPort: 53
-          hostIP: 192.168.15.10
+          hostIP: 192.168.12.10
         - name: http
           containerPort: 3000
           protocol: TCP
